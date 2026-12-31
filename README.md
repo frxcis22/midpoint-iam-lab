@@ -35,41 +35,41 @@ Schema validation of the role XML failed on existing metadata. A raw save with v
 
 At baseline, the synthetic user's linked HR record showed Sales, while the user's organizational unit was blank and there were no direct or indirect assignments. The HR account preview showed three linked records.
 
-![HR linked baseline](images/joiner-hr-linked-baseline.png)
+![HR linked baseline](joiner-hr-linked-baseline.png)
 *Figure 1 — HR preview shows three LINKED records. Names and identifiers are obscured; this view does not by itself show the user's unit or assignments.*
 
 A **single-record Simulated production import preview** predicted Sales on the user, Sales Representative assigned, and an OpenLDAP account added; the HR shadow was unmodified. Previewing first made the intended changes visible without applying them.
 
-![Joiner simulation processed objects](images/joiner-processed-objects.png)
+![Joiner simulation processed objects](joiner-processed-objects.png)
 *Figure 2 — Simulated processed objects: the HR shadow is Unmodified, the user Modified, and the OpenLDAP shadow Added. Identifiers are obscured; none of these simulated changes were applied by the preview.*
 
-![Sales import simulation](images/sales-simulation.png)
+![Sales import simulation](sales-simulation.png)
 *Figure 3 — Simulated Sales unit and Sales Representative assignment. The projection identifier is obscured; this image is a preview, not proof of a live change.*
 
 ### Live Sales baseline
 
 A subsequent actual import of the HR record returned a success banner. The user's profile then showed **Sales**, and the assignment view showed **Sales Representative — Direct**, **Employee — Indirect**, and **OpenLDAP Account — Indirect**. The OpenLDAP resource account listing later showed the test account as **LINKED** to the user, with an entryUUID matching the projection details. This was a resource-listing cross-check, not a separate direct LDAP search.
 
-![Sales live assignments](images/sales-live-assignments.png)
+![Sales live assignments](sales-live-assignments.png)
 *Figure 4 — Assignment view after the live Sales import. The view demonstrates the direct and indirect role paths; it does not independently prove every earlier step.*
 
 ## Mover: Sales to Finance
 
 The HR record's department was changed to **Finance** while retaining the active status and employee identifier. The saved source value was visible in the HR account detail. A single-record **Simulated production** preview then predicted the user unit changing from Sales to Finance and Sales Representative being unassigned. It also predicted removal of the OpenLDAP projection.
 
-![First Finance mover simulation](images/finance-first-simulation.png)
+![First Finance mover simulation](finance-first-simulation.png)
 *Figure 5 — First mover preview. The removed projection identifier is obscured; the predicted removal was an OpenLDAP projection in the recorded walkthrough. No downstream change was applied by this preview.*
 
 The predicted LDAP removal exposed an important dependency: **Employee was inherited through Sales Representative**, and that path supplied baseline OpenLDAP access. Removing the Sales role would remove the inherited path as well. Rather than applying the preview unchanged, a direct **Employee** assignment was previewed and saved so baseline access would no longer depend on Sales membership.
 
 A second single-record preview predicted Finance, removal of Sales Representative, and **no OpenLDAP changes**. The subsequent **live HR import succeeded**. The user's profile showed Finance, and the direct role list showed only Employee.
 
-![Direct Employee assignment](images/mover-employee-direct.png)
+![Direct Employee assignment](mover-employee-direct.png)
 *Figure 6 — Employee shown as Direct during a later leaver inspection. This crop does not independently show the earlier save or Finance profile.*
 
 The OpenLDAP resource account listing still showed the account **LINKED**, with the same entryUUID as at the Sales baseline and no pending operation displayed in that resource view. The UUID values were compared during the walkthrough and are not reproduced here.
 
-![OpenLDAP resource row after Finance move](images/mover-ldap-retained.png)
+![OpenLDAP resource row after Finance move](mover-ldap-retained.png)
 *Figure 7 — Post-move OpenLDAP resource row shows LINKED. Identifiers are obscured; the recorded comparison, not this image alone, establishes the matching entryUUID observation.*
 
 The capture set does not independently show the second preview, live Finance import banner, or Finance profile. Those results are recorded walkthrough observations, not claims derived from the images above.
@@ -80,12 +80,12 @@ The capture set does not independently show the second preview, live Finance imp
 
 The HR source reaction **Deleted → Unlink** was eventually confirmed saved; an earlier attempt to open its Action menu had returned HTTP 500 with a null-pointer error.
 
-![Deleted to Unlink configuration](images/leaver-unlink-reaction.png)
+![Deleted to Unlink configuration](leaver-unlink-reaction.png)
 *Figure 8 — Deleted → Unlink shown in the configuration UI. The later save was recorded in the walkthrough; this view does not demonstrate a completed unlink.*
 
 After the HR row was removed, a reconciliation **preview** detected a **Linked → Deleted** transition and also predicted changes to two unrelated test users. Those other changes should be reviewed before any live reconciliation.
 
-![Deleted transition preview](images/deletion-preview.png)
+![Deleted transition preview](deletion-preview.png)
 *Figure 9 — Transition summary from a reconciliation preview. The detected transition is not proof of a live reconciliation or completed unlink.*
 
 Subsequent inspection found the old HR shadow marked dead with a related link reference still present. OpenLDAP retained its default link and showed Enabled, and Employee remained directly assigned. No live reconciliation run was confirmed. A saved unlink reaction and a detected missing row do **not** establish completed unlinking or access revocation.
@@ -94,17 +94,17 @@ Subsequent inspection found the old HR shadow marked dead with a related link re
 
 The HR record was restored for a separate status-based test. A scripted inbound **HR Status** mapping was saved in **Proposed** lifecycle: `terminated` → Disabled, `active` → Enabled, and other values → `null`.
 
-![Status mapping configuration](images/leaver-status-mapping.png)
+![Status mapping configuration](leaver-status-mapping.png)
 *Figure 10 — Mapping configuration during setup: HR status is the source, administrative status is the target, and the script handles active and terminated values. This screen does not independently establish a saved mapping or its lifecycle.*
 
 The terminated test input was prepared with a guard for the target record and copied into the running lab. The HR account detail later showed Finance and terminated. This verified the test input and copy, not a live identity change.
 
-![Terminated HR input](images/leaver-terminated-input.png)
+![Terminated HR input](leaver-terminated-input.png)
 *Figure 11 — The source account detail displays Finance and terminated. The employee identifier is obscured; the source value is not evidence of live user disablement.*
 
 The current restored HR row showed **Unlinked**, while the older Deleted row still showed the user as owner. A first preview proposed an HR link but did not deactivate the user. A second preview used **Simulated development** to include the Proposed mapping. It showed **Focus deactivated** and **User was disabled** for the user, while the OpenLDAP shadow was **Unmodified**. Only that user's HR shadow, user object, and LDAP shadow appeared in this simulation's processed objects.
 
-![Termination simulation](images/termination-simulation.png)
+![Termination simulation](termination-simulation.png)
 *Figure 12 — Development simulation predicts a disabled focus; the related OpenLDAP shadow is marked Unmodified. Identifiers are obscured. Neither live disablement nor downstream revocation is demonstrated.*
 
 ## Findings and limits
